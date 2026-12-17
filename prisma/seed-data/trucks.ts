@@ -511,19 +511,14 @@ export async function seedTruckModels(status: content_status) {
 
 export const homepageVideos = [
   {
-    title: 'The Isuzu Production Facility',
-    youtube_id: 'xvZqHgFz51I',
-    sort_order: 1,
-  },
-  {
     title: 'Behind the Scenes at Isuzu Truck',
     youtube_id: 'Wme3J2SYT3s',
-    sort_order: 2,
+    sort_order: 1,
   },
-  { title: 'Isuzu Grafter Green', youtube_id: 'Wme3J2SYT3s', sort_order: 3 },
+  { title: 'Isuzu Grafter Green', youtube_id: 'Wme3J2SYT3s', sort_order: 2 },
   {
     title: 'Features Video - 7.5t Walk Around',
     youtube_id: '4x-0AfQZFjE',
-    sort_order: 4,
+    sort_order: 3,
   },
 ]
