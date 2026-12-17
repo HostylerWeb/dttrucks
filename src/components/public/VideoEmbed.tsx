@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { createPortal } from "react-dom";
 
 const THUMBNAILS: Record<string, string> = {
   "Behind the Scenes at Isuzu Truck": "/media/videos/behind-the-scenes.webp",
@@ -38,6 +39,66 @@ export function VideoEmbed({
     };
   }, [open]);
 
+  const player = open
+    ? createPortal(
+        <div
+          className={
+            phone
+              ? "fixed inset-0 z-[200] flex h-dvh w-full flex-col bg-black"
+              : "fixed inset-0 z-[200] flex items-center justify-center bg-black/80 p-4 sm:p-8"
+          }
+        >
+          {!phone && (
+            <button
+              type="button"
+              className="absolute inset-0"
+              aria-label="Close video"
+              onClick={() => setOpen(false)}
+            />
+          )}
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            className={
+              phone
+                ? "relative flex h-full w-full flex-col"
+                : "relative z-10 w-full max-w-4xl overflow-hidden rounded-2xl bg-black shadow-2xl"
+            }
+          >
+            <div
+              className="flex items-center justify-between gap-4 bg-black px-4 text-white"
+              style={{
+                paddingTop: "max(0.75rem, env(safe-area-inset-top))",
+                paddingBottom: "0.75rem",
+              }}
+            >
+              <p id={titleId} className="truncate text-sm font-semibold">
+                {title}
+              </p>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="shrink-0 rounded-full border border-white/30 px-3 py-1.5 text-sm font-semibold"
+              >
+                Close
+              </button>
+            </div>
+            <div className={phone ? "relative min-h-0 flex-1" : "relative aspect-video"}>
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&playsinline=1&rel=0`}
+                title={title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allowFullScreen
+                className="absolute inset-0 h-full w-full border-0"
+              />
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )
+    : null;
+
   return (
     <>
       <button
@@ -68,49 +129,7 @@ export function VideoEmbed({
           </span>
         </span>
       </button>
-
-      {open && (
-        <div className={phone ? "fixed inset-0 z-[80] bg-black" : "fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-8"}>
-          <button
-            type="button"
-            className="absolute inset-0 bg-black/75"
-            aria-label="Close video"
-            onClick={() => setOpen(false)}
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            className={
-              phone
-                ? "relative flex h-full w-full flex-col"
-                : "relative z-10 w-full max-w-4xl overflow-hidden rounded-2xl bg-black shadow-2xl"
-            }
-          >
-            <div className="flex items-center justify-between gap-4 px-4 py-3 text-white">
-              <p id={titleId} className="truncate text-sm font-semibold">
-                {title}
-              </p>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="shrink-0 rounded-full px-3 py-1 text-sm font-semibold hover:bg-white/10"
-              >
-                Close
-              </button>
-            </div>
-            <div className={phone ? "relative min-h-0 flex-1" : "relative aspect-video"}>
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&playsinline=1&rel=0`}
-                title={title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                allowFullScreen
-                className="absolute inset-0 h-full w-full"
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      {player}
     </>
   );
 }
